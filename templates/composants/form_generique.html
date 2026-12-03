@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{{ titre }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% if icone %}<i class="bi bi-{{ icone }}"></i>{% endif %} {{ titre }}</h1>
+  {% if sous_titre %}<p>{{ sous_titre }}</p>{% endif %}
+</div>
+<div class="form-container">
+  {% if form.non_field_errors %}
+  <div class="form-errors-global">
+    <i class="bi bi-exclamation-circle"></i>
+    {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %} data-validate>
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-group">
+      {% if field.field.widget.input_type == "checkbox" %}
+        <div class="form-check">
+          {{ field }}
+          <label class="form-label" for="{{ field.id_for_label }}" style="margin:0;">{{ field.label }}</label>
+        </div>
+      {% elif field.is_hidden %}
+        {{ field }}
+      {% else %}
+        <label class="form-label" for="{{ field.id_for_label }}">
+          {{ field.label }}{% if field.field.required %} <span class="required">*</span>{% endif %}
+        </label>
+        {{ field }}
+      {% endif %}
+      {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+      {% if field.help_text %}<div class="field-hint">{{ field.help_text }}</div>{% endif %}
+    </div>
+    {% endfor %}
+
+    {% if fichier_actuel %}
+    <div class="alert alert-info"><i class="bi bi-file-earmark"></i> Fichier actuel : <strong>{{ fichier_actuel }}</strong> — Laissez vide pour conserver.</div>
+    {% endif %}
+    {% if warning %}
+    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> {{ warning }}</div>
+    {% endif %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-{{ btn_style|default:'primary' }}">
+        {% if btn_icone_bi %}<i class="bi bi-{{ btn_icone_bi }}"></i>{% endif %}
+        {{ btn_texte|default:"Enregistrer" }}
+      </button>
+      <a href="{{ annuler_url }}" class="btn btn-outline"><i class="bi bi-x-lg"></i> Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Étudiants — {{ classe }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-mortarboard"></i> Étudiants de {{ classe.nom }}</h1>
+  <p>{{ classe.niveau }} — {{ classe.annee_scolaire }}</p>
+</div>
+<div class="header-actions">
+  <span>{{ etudiants.count }} étudiant(s)</span>
+  <a href="{% url 'liste_classes' %}" class="btn btn-outline"><i class="bi bi-arrow-left"></i> Retour aux classes</a>
+</div>
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Nom complet</th><th>Identifiant</th><th>Email</th><th>Téléphone</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for e in etudiants %}
+        <tr>
+          <td><strong>{{ e.get_full_name|default:e.username }}</strong></td>
+          <td>{{ e.username }}</td>
+          <td>{{ e.email }}</td>
+          <td>{{ e.telephone|default:"—" }}</td>
+          <td>
+            <form method="post" action="{% url 'retirer_etudiant' classe.pk e.pk %}" onsubmit="return confirm('Retirer cet étudiant de la classe ?')">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-person-dash"></i> Retirer</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5"><div class="empty-state"><i class="bi bi-mortarboard" style="font-size:2rem;color:#ccc;"></i><h3>Aucun étudiant dans cette classe</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

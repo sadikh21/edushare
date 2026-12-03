@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Classes{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-building"></i> Gestion des classes</h1>
+  <p>Créer et gérer les classes et leurs responsables</p>
+</div>
+<div class="header-actions">
+  <span>{{ classes.count }} classe(s)</span>
+  <a href="{% url 'ajouter_classe' %}" class="btn btn-success"><i class="bi bi-plus-circle"></i> Nouvelle classe</a>
+</div>
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Nom</th><th>Niveau</th><th>Année</th><th>Responsable</th><th>Étudiants</th><th>Modules</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for c in classes %}
+        <tr>
+          <td><strong>{{ c.nom }}</strong></td>
+          <td><span class="badge badge-info">{{ c.niveau }}</span></td>
+          <td>{{ c.annee_scolaire }}</td>
+          <td>{{ c.responsable.get_full_name|default:"Non assigné" }}</td>
+          <td><span class="badge badge-secondary">{{ c.nb_etudiants }}</span></td>
+          <td><span class="badge badge-secondary">{{ c.nb_modules }}</span></td>
+          <td style="white-space:nowrap;">
+            <a href="{% url 'gerer_etudiants_classe' c.pk %}" class="btn btn-outline btn-sm" title="Voir les étudiants"><i class="bi bi-people"></i></a>
+            <a href="{% url 'modifier_classe' c.pk %}" class="btn btn-warning btn-sm" title="Modifier"><i class="bi bi-pencil-square"></i></a>
+            <a href="{% url 'supprimer_classe' c.pk %}" class="btn btn-danger btn-sm" title="Supprimer"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state"><i class="bi bi-building" style="font-size:2.5rem;color:#ccc;"></i><h3>Aucune classe créée</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

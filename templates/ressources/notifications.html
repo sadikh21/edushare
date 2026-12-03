@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-bell"></i> Mes notifications</h1>
+  <p>Nouvelles ressources disponibles dans vos classes</p>
+</div>
+<div class="card">
+  {% if notifications %}
+    {% for n in notifications %}
+    <div class="notif-item {% if not n.lue %}unread{% endif %}">
+      <div class="notif-dot {% if n.lue %}read{% endif %}"></div>
+      <div style="flex:1;">
+        <div style="font-weight:{% if not n.lue %}600{% else %}400{% endif %};">{{ n.message }}</div>
+        <div style="font-size:11px;color:#888;margin-top:3px;"><i class="bi bi-calendar3"></i> {{ n.date_envoi|date:"d/m/Y à H:i" }}</div>
+        {% if n.ressource %}
+        <div style="margin-top:6px;">
+          <a href="{% url 'telecharger_ressource' n.ressource.pk %}" class="btn btn-success btn-sm"><i class="bi bi-download"></i> Télécharger</a>
+        </div>
+        {% endif %}
+      </div>
+      {% if not n.lue %}<span class="badge badge-danger">Nouveau</span>{% endif %}
+    </div>
+    {% endfor %}
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}"><i class="bi bi-chevron-left"></i></a>{% endif %}
+      {% for num in page_obj.paginator.page_range %}<a href="?page={{ num }}" {% if page_obj.number == num %}class="current"{% endif %}>{{ num }}</a>{% endfor %}
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}"><i class="bi bi-chevron-right"></i></a>{% endif %}
+    </div>
+    {% endif %}
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-bell-slash" style="font-size:2.5rem;color:#ccc;"></i>
+    <h3>Aucune notification</h3>
+    <p>Vous serez notifié dès qu'une nouvelle ressource est disponible.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

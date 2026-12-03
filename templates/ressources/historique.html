@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Historique des accès{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-bar-chart-line"></i> Historique des accès</h1>
+  <p>Suivi des consultations et téléchargements</p>
+</div>
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Date</th><th>Utilisateur</th><th>Ressource</th><th>Module</th><th>Action</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for h in historiques %}
+        <tr>
+          <td style="white-space:nowrap;">{{ h.date_acces|date:"d/m/Y H:i" }}</td>
+          <td>{{ h.utilisateur.get_full_name|default:h.utilisateur.username }}</td>
+          <td>{{ h.ressource.titre|truncatewords:6 }}</td>
+          <td>{{ h.ressource.module.intitule|truncatewords:5 }}</td>
+          <td>
+            {% if h.action == "telechargement" %}
+            <span class="badge badge-success"><i class="bi bi-download"></i> Téléchargement</span>
+            {% else %}
+            <span class="badge badge-info"><i class="bi bi-eye"></i> Consultation</span>
+            {% endif %}
+          </td>
+          <td style="font-size:11px;color:#888;">{{ h.adresse_ip|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state"><i class="bi bi-bar-chart-line" style="font-size:2rem;color:#ccc;"></i><h3>Aucun historique disponible</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}"><i class="bi bi-chevron-left"></i></a>{% endif %}
+  {% for num in page_obj.paginator.page_range %}<a href="?page={{ num }}" {% if page_obj.number == num %}class="current"{% endif %}>{{ num }}</a>{% endfor %}
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}"><i class="bi bi-chevron-right"></i></a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+<nav class="navbar">
+  <a class="navbar-brand" href="{% url 'dashboard' %}">
+    <i class="bi bi-mortarboard-fill"></i> EduShare
+  </a>
+  <div class="navbar-links">
+    <a href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i> Tableau de bord</a>
+    <a href="{% url 'liste_ressources' %}"><i class="bi bi-folder2-open"></i> Ressources</a>
+    <a href="{% url 'liste_annonces' %}"><i class="bi bi-megaphone"></i> Annonces</a>
+
+    {% if user.est_enseignant %}
+      <a href="{% url 'historique_acces' %}"><i class="bi bi-bar-chart-line"></i> Historique</a>
+    {% endif %}
+
+    {% if user.est_responsable or user.est_admin %}
+      <a href="{% url 'liste_modules' %}"><i class="bi bi-book"></i> Modules</a>
+    {% endif %}
+
+    {% if user.est_admin %}
+      <a href="{% url 'liste_enseignants' %}"><i class="bi bi-person-badge"></i> Enseignants</a>
+      <a href="{% url 'liste_classes' %}"><i class="bi bi-building"></i> Classes</a>
+      <a href="{% url 'migrer_etudiant' %}"><i class="bi bi-arrow-left-right"></i> Migration</a>
+    {% endif %}
+
+    {% if user.est_etudiant %}
+      <a href="{% url 'notifications' %}"><i class="bi bi-bell"></i> Notifications</a>
+    {% endif %}
+
+    <a href="{% url 'changer_mot_de_passe' %}"><i class="bi bi-key"></i> Mot de passe</a>
+    <a href="{% url 'deconnexion' %}" style="color:rgba(255,200,200,.9);"><i class="bi bi-box-arrow-right"></i> Quitter</a>
+  </div>
+</nav>

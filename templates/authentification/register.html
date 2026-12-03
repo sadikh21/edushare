@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Inscription{% endblock %}
+{% block auth_content %}
+<div class="login-box" style="max-width:500px;">
+  <div class="logo">
+    <i class="bi bi-person-plus-fill" style="font-size:2.5rem;color:var(--primary);"></i>
+    <h2>Inscription Étudiant</h2>
+    <p>Créez votre compte pour accéder aux ressources</p>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-group">
+      <label class="form-label">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px;">{{ field.errors.0 }}</div>{% endif %}
+      {% if field.help_text %}<div style="color:#888;font-size:11px;margin-top:3px;">{{ field.help_text }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-success" style="width:100%;justify-content:center;margin-top:8px;">
+      <i class="bi bi-check-circle"></i> S'inscrire
+    </button>
+  </form>
+  <p style="text-align:center;margin-top:18px;font-size:13px;color:#888;">
+    Déjà inscrit ? <a href="{% url 'connexion' %}">Se connecter</a>
+  </p>
+</div>
+{% endblock %}

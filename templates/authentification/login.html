@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Connexion{% endblock %}
+{% block auth_content %}
+<div class="login-box">
+  <div class="logo">
+    <i class="bi bi-mortarboard-fill" style="font-size:3rem;color:var(--primary);"></i>
+    <h2>EduShare</h2>
+    <p>Plateforme de partage de ressources pédagogiques</p>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-group">
+      <label class="form-label">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px;">{{ field.errors.0 }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;">
+      <i class="bi bi-box-arrow-in-right"></i> Se connecter
+    </button>
+  </form>
+  <p style="text-align:center;margin-top:18px;font-size:13px;color:#888;">
+    Pas encore inscrit ? <a href="{% url 'inscription' %}">Créer un compte étudiant</a>
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-hand-wave"></i> Bonjour, {{ user.get_full_name|default:user.username }} !</h1>
+  <p>{{ user.get_role_display }} — Bienvenue sur EduShare</p>
+</div>
+
+{% if user.est_admin %}
+<div class="stats-grid">
+  <div class="stat-card blue">
+    <div class="stat-icon blue"><i class="bi bi-person-badge" style="font-size:1.5rem;"></i></div>
+    <div><div class="stat-number" data-target="{{ nb_enseignants }}">{{ nb_enseignants }}</div><div class="stat-label">Enseignants</div></div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon green"><i class="bi bi-mortarboard" style="font-size:1.5rem;"></i></div>
+    <div><div class="stat-number" data-target="{{ nb_etudiants }}">{{ nb_etudiants }}</div><div class="stat-label">Étudiants</div></div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-icon orange"><i class="bi bi-building" style="font-size:1.5rem;"></i></div>
+    <div><div class="stat-number" data-target="{{ nb_classes }}">{{ nb_classes }}</div><div class="stat-label">Classes</div></div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-icon purple"><i class="bi bi-folder2-open" style="font-size:1.5rem;"></i></div>
+    <div><div class="stat-number" data-target="{{ nb_ressources }}">{{ nb_ressources }}</div><div class="stat-label">Ressources</div></div>
+  </div>
+  <div class="stat-card teal">
+    <div class="stat-icon teal"><i class="bi bi-book" style="font-size:1.5rem;"></i></div>
+    <div><div class="stat-number" data-target="{{ nb_modules }}">{{ nb_modules }}</div><div class="stat-label">Modules</div></div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-icon red"><i class="bi bi-download" style="font-size:1.5rem;"></i></div>
+    <div><div class="stat-number" data-target="{{ nb_telechargements }}">{{ nb_telechargements }}</div><div class="stat-label">Téléchargements</div></div>
+  </div>
+</div>
+<div class="grid-2" style="margin-top:8px;">
+  <a href="{% url 'liste_enseignants' %}" class="btn btn-primary"><i class="bi bi-person-badge"></i> Gérer les enseignants</a>
+  <a href="{% url 'liste_classes' %}" class="btn btn-success"><i class="bi bi-building"></i> Gérer les classes</a>
+  <a href="{% url 'liste_modules' %}" class="btn btn-warning"><i class="bi bi-book"></i> Gérer les modules</a>
+  <a href="{% url 'migrer_etudiant' %}" class="btn btn-outline"><i class="bi bi-arrow-left-right"></i> Migrer un étudiant</a>
+  <a href="{% url 'liste_ressources' %}" class="btn btn-outline"><i class="bi bi-folder2-open"></i> Voir les ressources</a>
+  <a href="{% url 'liste_annonces' %}" class="btn btn-outline"><i class="bi bi-megaphone"></i> Voir les annonces</a>
+</div>
+
+{% elif user.est_responsable %}
+<div class="grid-2">
+  {% if classe %}
+  <div class="card">
+    <div class="card-header"><i class="bi bi-building"></i> {{ classe.nom }}</div>
+    <div class="card-body">
+      <p>{{ classe.niveau }} — {{ classe.annee_scolaire }}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="{% url 'gerer_etudiants_classe' classe.pk %}" class="btn btn-outline btn-sm"><i class="bi bi-people"></i> Étudiants</a>
+        <a href="{% url 'liste_modules' %}" class="btn btn-outline btn-sm"><i class="bi bi-book"></i> Modules</a>
+        <a href="{% url 'ajouter_annonce' %}" class="btn btn-primary btn-sm"><i class="bi bi-megaphone"></i> Annonce</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> Vous n'êtes pas encore assigné à une classe.</div>
+  {% endif %}
+</div>
+
+{% elif user.est_enseignant %}
+<div class="header-actions">
+  <h2 style="margin:0;">Mes ressources récentes</h2>
+  <a href="{% url 'ajouter_ressource' %}" class="btn btn-success"><i class="bi bi-upload"></i> Ajouter une ressource</a>
+</div>
+<div class="ressources-grid">
+  {% for r in ressources %}
+  <div class="ressource-card ext-{{ r.extension }}">
+    <div class="card-title">{{ r.titre }}</div>
+    <div class="card-meta"><i class="bi bi-book"></i> {{ r.module }} &nbsp;·&nbsp; <i class="bi bi-download"></i> {{ r.nombre_telechargements }}</div>
+    <div class="card-actions">
+      <a href="{% url 'modifier_ressource' r.pk %}" class="btn btn-warning btn-sm"><i class="bi bi-pencil-square"></i> Modifier</a>
+      <a href="{% url 'historique_acces' %}" class="btn btn-outline btn-sm"><i class="bi bi-bar-chart-line"></i> Stats</a>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state">
+    <i class="bi bi-folder2-open" style="font-size:2.5rem;color:#ccc;"></i>
+    <h3>Aucune ressource</h3>
+    <a href="{% url 'ajouter_ressource' %}" class="btn btn-success"><i class="bi bi-upload"></i> Ajouter la première ressource</a>
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+<!-- Étudiant -->
+{% if notifications %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header"><i class="bi bi-bell-fill"></i> Nouvelles notifications</div>
+  {% for notif in notifications %}
+  <div class="notif-item unread">
+    <div class="notif-dot"></div>
+    <div>
+      <div>{{ notif.message }}</div>
+      <div style="font-size:11px;color:#888;margin-top:3px;"><i class="bi bi-calendar3"></i> {{ notif.date_envoi|date:"d/m/Y H:i" }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+<div class="header-actions">
+  <h2 style="margin:0;">Ressources récentes</h2>
+  <a href="{% url 'liste_ressources' %}" class="btn btn-outline btn-sm"><i class="bi bi-arrow-right"></i> Voir tout</a>
+</div>
+<div class="ressources-grid">
+  {% for r in ressources %}
+  <div class="ressource-card ext-{{ r.extension }}">
+    <div class="card-title">{{ r.titre }}</div>
+    <div class="card-meta"><i class="bi bi-book"></i> {{ r.module }} &nbsp;·&nbsp; <i class="bi bi-calendar3"></i> {{ r.date_ajout|date:"d/m/Y" }}</div>
+    <span class="badge badge-info">{{ r.get_type_ressource_display }}</span>
+    <div class="card-actions">
+      <a href="{% url 'telecharger_ressource' r.pk %}" class="btn btn-success btn-sm"><i class="bi bi-download"></i> Télécharger</a>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state">
+    <i class="bi bi-folder2-open" style="font-size:2.5rem;color:#ccc;"></i>
+    <h3>Aucune ressource disponible</h3>
+    <p>Les ressources apparaîtront ici dès qu'elles seront publiées.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if annonces %}
+<div style="margin-top:28px;">
+  <div class="header-actions">
+    <h2 style="margin:0;"><i class="bi bi-megaphone"></i> Annonces récentes</h2>
+    <a href="{% url 'liste_annonces' %}" class="btn btn-outline btn-sm"><i class="bi bi-arrow-right"></i> Voir tout</a>
+  </div>
+  {% for a in annonces %}
+  <div class="annonce-card">
+    <h3>{{ a.titre }}</h3>
+    <div class="meta">
+      <i class="bi bi-person"></i> {{ a.auteur.get_full_name }} &nbsp;·&nbsp;
+      <i class="bi bi-calendar3"></i> {{ a.date_publication|date:"d/m/Y" }}
+      {% if a.classe %} &nbsp;·&nbsp; <i class="bi bi-building"></i> {{ a.classe }}{% endif %}
+    </div>
+    <div class="contenu">{{ a.contenu|truncatewords:30 }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% load static %}
+<script src="{% static 'moncss/js/dashboard.js' %}"></script>
+{% endblock %}

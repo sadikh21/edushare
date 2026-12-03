@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Ressources pédagogiques{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-folder2-open"></i> Ressources pédagogiques</h1>
+  <p>Consultez, recherchez et téléchargez les ressources disponibles</p>
+</div>
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body">
+    <form method="get" class="search-bar">
+      <div class="input-group" style="flex:1;min-width:250px;">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher par titre, description ou module...">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i></button>
+      </div>
+      <select name="module" class="form-control" style="max-width:220px;">
+        <option value="">Tous les modules</option>
+        {% for m in modules %}
+        <option value="{{ m.pk }}" {% if module_selectionne == m.pk|stringformat:"s" %}selected{% endif %}>{{ m.intitule }}</option>
+        {% endfor %}
+      </select>
+      <select name="type" class="form-control" style="max-width:160px;">
+        <option value="">Tous les types</option>
+        {% for val, label in types %}
+        <option value="{{ val }}" {% if type_selectionne == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      {% if q or module_selectionne or type_selectionne %}
+      <a href="{% url 'liste_ressources' %}" class="btn btn-outline"><i class="bi bi-x-lg"></i> Réinitialiser</a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="header-actions">
+  <span style="color:#666;">{{ ressources.paginator.count }} ressource(s) trouvée(s)</span>
+  {% if user.est_enseignant %}
+  <a href="{% url 'ajouter_ressource' %}" class="btn btn-success"><i class="bi bi-upload"></i> Ajouter une ressource</a>
+  {% endif %}
+</div>
+
+{% if ressources %}
+<div class="ressources-grid">
+  {% for r in ressources %}
+  <div class="ressource-card ext-{{ r.extension }}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div class="card-title">{{ r.titre }}</div>
+      <span class="badge badge-info" style="font-size:10px;white-space:nowrap;">{{ r.get_type_ressource_display }}</span>
+    </div>
+    {% if r.description %}
+    <div class="card-meta" style="color:#555;">{{ r.description|truncatewords:15 }}</div>
+    {% endif %}
+    <div class="card-meta">
+      <i class="bi bi-book"></i> {{ r.module.intitule }}<br>
+      <i class="bi bi-building"></i> {{ r.module.classe.nom }} &nbsp;·&nbsp;
+      <i class="bi bi-person"></i> {{ r.auteur.get_full_name }}<br>
+      <i class="bi bi-calendar3"></i> {{ r.date_ajout|date:"d/m/Y" }} &nbsp;·&nbsp;
+      <i class="bi bi-download"></i> {{ r.nombre_telechargements }} &nbsp;·&nbsp;
+      <span class="ext-badge {{ r.extension }}">{{ r.extension|upper }}</span>
+    </div>
+    <div class="card-actions">
+      <a href="{% url 'telecharger_ressource' r.pk %}" class="btn btn-success btn-sm"><i class="bi bi-download"></i> Télécharger</a>
+      {% if user.est_enseignant and r.auteur == user or user.est_admin %}
+      <a href="{% url 'modifier_ressource' r.pk %}" class="btn btn-warning btn-sm" title="Modifier"><i class="bi bi-pencil-square"></i></a>
+      <a href="{% url 'supprimer_ressource' r.pk %}" class="btn btn-danger btn-sm" title="Supprimer"><i class="bi bi-trash"></i></a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if ressources.has_other_pages %}
+<div class="pagination">
+  {% if ressources.has_previous %}<a href="?page={{ ressources.previous_page_number }}&q={{ q }}&module={{ module_selectionne }}&type={{ type_selectionne }}"><i class="bi bi-chevron-left"></i></a>{% endif %}
+  {% for num in ressources.paginator.page_range %}
+    {% if ressources.number == num %}<span class="current">{{ num }}</span>
+    {% else %}<a href="?page={{ num }}&q={{ q }}&module={{ module_selectionne }}&type={{ type_selectionne }}">{{ num }}</a>{% endif %}
+  {% endfor %}
+  {% if ressources.has_next %}<a href="?page={{ ressources.next_page_number }}&q={{ q }}&module={{ module_selectionne }}&type={{ type_selectionne }}"><i class="bi bi-chevron-right"></i></a>{% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+  <div class="icon"><i class="bi bi-folder2-open" style="font-size:2.5rem;color:#ccc;"></i></div>
+  <h3>Aucune ressource trouvée</h3>
+  <p>{% if q %}Essayez d'autres mots-clés.{% else %}Aucune ressource disponible pour le moment.{% endif %}</p>
+  {% if user.est_enseignant %}
+  <a href="{% url 'ajouter_ressource' %}" class="btn btn-success"><i class="bi bi-upload"></i> Publier la première ressource</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

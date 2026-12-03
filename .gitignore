@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.db
+.env
+.env.*
+!.env.example
+/media/
+/Python-3.12*/
+/Python-3.12*.tar.xz
+/RAPPORT.md
+/seed.py
+/populate_db.py

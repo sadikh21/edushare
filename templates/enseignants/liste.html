@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Enseignants{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-person-badge"></i> Gestion des enseignants</h1>
+  <p>Administrateur — Gérer les enseignants et responsables</p>
+</div>
+
+<form method="get" style="margin-bottom:1.2rem;display:flex;gap:.6rem;flex-wrap:wrap;">
+  <div class="input-group" style="max-width:420px;">
+    <input type="text" name="q" value="{{ q }}" placeholder="Rechercher par nom, prénom, email..." class="form-control">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i></button>
+  </div>
+  {% if q %}<a href="{% url 'liste_enseignants' %}" class="btn btn-outline"><i class="bi bi-x-lg"></i> Effacer</a>{% endif %}
+</form>
+
+<div class="header-actions">
+  <span>{{ enseignants.count }} enseignant(s){% if q %} pour « {{ q }} »{% endif %}</span>
+  <a href="{% url 'ajouter_enseignant' %}" class="btn btn-success"><i class="bi bi-person-plus"></i> Ajouter un enseignant</a>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Nom complet</th><th>Identifiant</th><th>Email</th><th>Téléphone</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for e in enseignants %}
+        <tr>
+          <td><strong>{{ e.get_full_name|default:e.username }}</strong></td>
+          <td>{{ e.username }}</td>
+          <td>{{ e.email }}</td>
+          <td>{{ e.telephone|default:"—" }}</td>
+          <td><span class="badge badge-info">{{ e.get_role_display }}</span></td>
+          <td>{% if e.is_active %}<span class="badge badge-success">Actif</span>{% else %}<span class="badge badge-danger">Inactif</span>{% endif %}</td>
+          <td style="white-space:nowrap;">
+            <a href="{% url 'modifier_enseignant' e.pk %}" class="btn btn-warning btn-sm" title="Modifier"><i class="bi bi-pencil-square"></i></a>
+            <a href="{% url 'reinitialiser_mdp_enseignant' e.pk %}" class="btn btn-info btn-sm" title="Réinitialiser mot de passe"><i class="bi bi-key"></i></a>
+            <a href="{% url 'supprimer_enseignant' e.pk %}" class="btn btn-danger btn-sm" title="Supprimer"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7">
+          <div class="empty-state">
+            <div class="icon"><i class="bi bi-people" style="font-size:2.5rem;"></i></div>
+            <h3>{% if q %}Aucun résultat pour « {{ q }} »{% else %}Aucun enseignant enregistré{% endif %}</h3>
+          </div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

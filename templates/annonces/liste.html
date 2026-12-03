@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Annonces{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-megaphone"></i> Annonces</h1>
+  <p>Informations et communications importantes</p>
+</div>
+<div class="header-actions">
+  <span>{{ annonces.count }} annonce(s)</span>
+  {% if user.est_responsable or user.est_admin %}
+  <a href="{% url 'ajouter_annonce' %}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Nouvelle annonce</a>
+  {% endif %}
+</div>
+
+{% if annonces %}
+  {% for a in annonces %}
+  <div class="annonce-card{% if not a.classe %} globale{% endif %}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+      <h3>{{ a.titre }}</h3>
+      <div style="display:flex;gap:6px;align-items:center;">
+        {% if a.classe %}
+        <span class="badge badge-info"><i class="bi bi-building"></i> {{ a.classe.nom }}</span>
+        {% else %}
+        <span class="badge badge-secondary"><i class="bi bi-globe"></i> Globale</span>
+        {% endif %}
+        {% if not a.publiee %}<span class="badge badge-warning">Brouillon</span>{% endif %}
+      </div>
+    </div>
+    <div class="meta">
+      <i class="bi bi-person"></i> {{ a.auteur.get_full_name|default:a.auteur.username }} &nbsp;·&nbsp;
+      <i class="bi bi-calendar3"></i> {{ a.date_publication|date:"d/m/Y à H:i" }}
+    </div>
+    <div class="contenu">{{ a.contenu }}</div>
+    {% if user == a.auteur or user.est_admin %}
+    <div style="display:flex;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #eee;">
+      <a href="{% url 'modifier_annonce' a.pk %}" class="btn btn-warning btn-sm"><i class="bi bi-pencil-square"></i> Modifier</a>
+      <a href="{% url 'supprimer_annonce' a.pk %}" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i> Supprimer</a>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+<div class="empty-state">
+  <div class="icon"><i class="bi bi-megaphone" style="font-size:2.5rem;color:#ccc;"></i></div>
+  <h3>Aucune annonce</h3>
+  <p>Les annonces apparaîtront ici.</p>
+  {% if user.est_responsable or user.est_admin %}
+  <a href="{% url 'ajouter_annonce' %}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Créer la première annonce</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

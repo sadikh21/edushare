@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Confirmer la suppression{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-trash"></i> Confirmer la suppression</h1>
+</div>
+<div class="form-container" style="max-width:480px;">
+  <div class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    Vous êtes sur le point de supprimer <strong>{{ type }} « {{ objet }} »</strong>.
+    Cette action est <strong>irréversible</strong>.
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Oui, supprimer</button>
+      <a href="{{ annuler_url|default:'javascript:history.back()' }}" class="btn btn-outline"><i class="bi bi-x-lg"></i> Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
